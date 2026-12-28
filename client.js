@@ -1083,6 +1083,11 @@ window.__ModuleLoader__.load({
       }, extra || {});
     }
 
+    // Composer slots can be remounted when switching Sessions. Keep the last
+    // host snapshot at plugin scope so a remount does not briefly show the
+    // initial "Connecting…" state.
+    let lastHostSnapshot = null;
+
     function createPanel(ctx, getSpeech) {
       return function YogoPanel(props) {
         const t = props.t;
@@ -1092,7 +1097,7 @@ window.__ModuleLoader__.load({
         tRef.current = t;
         const tr = key => tRef.current(key);
 
-        const [host, setHost] = useState(null);
+        const [host, setHost] = useState(() => lastHostSnapshot);
         const [hostDown, setHostDown] = useState(false);
         const hostRef = useRef(null);
         hostRef.current = host;
@@ -1170,6 +1175,7 @@ window.__ModuleLoader__.load({
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data = await response.json();
             if (data && data.state) {
+              lastHostSnapshot = data.state;
               hostRef.current = data.state;
               if (mountedRef.current) {
                 setHost(data.state);
@@ -1514,6 +1520,7 @@ window.__ModuleLoader__.load({
               if (!response.ok) throw new Error(`HTTP ${response.status}`);
               const value = await response.json();
               if (!stopped && value && value.ok) {
+                lastHostSnapshot = value;
                 setHost(value);
                 setHostDown(false);
               }
@@ -1926,7 +1933,7 @@ window.__ModuleLoader__.load({
         const [saveState, setSaveState] = useState('idle');
         const [saveMessage, setSaveMessage] = useState('');
         const [hexDrafts, setHexDrafts] = useState({});
-        const [host, setHost] = useState(null);
+        const [host, setHost] = useState(() => lastHostSnapshot);
         const [hostDown, setHostDown] = useState(false);
         const [, setTick] = useState(0);
 
@@ -1981,6 +1988,7 @@ window.__ModuleLoader__.load({
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const value = await response.json();
                 if (!stopped && value && value.ok) {
+                  lastHostSnapshot = value;
                   setHost(value);
                   setHostDown(false);
                 }
