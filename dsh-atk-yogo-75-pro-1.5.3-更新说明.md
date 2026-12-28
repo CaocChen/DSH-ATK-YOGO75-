@@ -76,7 +76,7 @@ const [host, setHost] = useState(() => lastHostSnapshot);
 ## 四、验证结果
 
 - 自动化测试：`tests/*.test.mjs` 共 **28 项全部通过**（原有 27 项 + 1 项重挂载缓存回归测试）。
-- 安装结果：本地安装版本 `1.5.3`，`engines.dsh` 仍为 `^0.4.0-rc.1`；profile 依赖和 lockfile 已更新到 `D:/project/dsh-yogo75/dsh-atk-yogo-75-pro-1.5.3.tgz`。
+- 安装结果：本地安装版本 `1.5.3`，`engines.dsh` 仍为 `^0.4.0-rc.1`；profile 依赖和 lockfile 已更新为仓库根目录的 `./dsh-atk-yogo-75-pro-1.5.3.tgz`。
 - Host 运行验证：DSH 0.4.0-rc.1 下 `/api/atk-yogo-75-pro/state` 返回 HTTP 200，`screen.connected: true`、`screen.error: null`，点阵帧持续发送，电量读取正常；`/settings` 可编辑。
 - Client 注册验证：`conversation.composer.dock` 中 `atk-yogo-75-pro` occupant 为 `active: true`。
 - 说明：该问题只在真实切换会话时出现；代码层已通过回归断言覆盖缓存初始化与更新路径，界面可见效果需在刷新 DSH 页面后切换一次会话确认。
