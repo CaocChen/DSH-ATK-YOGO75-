@@ -1,0 +1,17 @@
+- insert:
+    - id: atk-yogo-75-pro
+      name: dsh-atk-yogo-75-pro
+      config:
+        pushToTalkKey: F8
+        cancelKey: F9
+        frameRate: 12
+        sendOnRelease: true
+        screenEnabled: true
+        voiceEnabled: true
+        states:
+          idle: { animation: whale, color: '#4d6bfe' }
+          coding: { animation: terminal, color: '#f03a22' }
+          listening: { animation: orb, color: '#9b4dff' }
+          transcribing: { animation: orbit, color: '#4a70ff' }
+          success: { animation: ripple, color: '#32d38a' }
+          error: { animation: cross, color: '#ff3529' }

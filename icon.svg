@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Pixel microphone">
+  <defs>
+    <linearGradient id="atk-yogo-mic-gradient" x1="11" y1="4" x2="26" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9BE7FF"/>
+      <stop offset="0.48" stop-color="#3AA7FF"/>
+      <stop offset="1" stop-color="#2567F2"/>
+    </linearGradient>
+  </defs>
+  <!-- Dim 6×6 matrix: the keyboard's pixel screen. -->
+  <g fill="#86B9FF" opacity=".26">
+    <circle cx="5" cy="5" r="1.35"/><circle cx="9.8" cy="5" r="1.35"/><circle cx="14.6" cy="5" r="1.35"/><circle cx="19.4" cy="5" r="1.35"/><circle cx="24.2" cy="5" r="1.35"/><circle cx="29" cy="5" r="1.35"/>
+    <circle cx="5" cy="9.8" r="1.35"/><circle cx="9.8" cy="9.8" r="1.35"/><circle cx="14.6" cy="9.8" r="1.35"/><circle cx="19.4" cy="9.8" r="1.35"/><circle cx="24.2" cy="9.8" r="1.35"/><circle cx="29" cy="9.8" r="1.35"/>
+    <circle cx="5" cy="14.6" r="1.35"/><circle cx="9.8" cy="14.6" r="1.35"/><circle cx="14.6" cy="14.6" r="1.35"/><circle cx="19.4" cy="14.6" r="1.35"/><circle cx="24.2" cy="14.6" r="1.35"/><circle cx="29" cy="14.6" r="1.35"/>
+    <circle cx="5" cy="19.4" r="1.35"/><circle cx="9.8" cy="19.4" r="1.35"/><circle cx="14.6" cy="19.4" r="1.35"/><circle cx="19.4" cy="19.4" r="1.35"/><circle cx="24.2" cy="19.4" r="1.35"/><circle cx="29" cy="19.4" r="1.35"/>
+    <circle cx="5" cy="24.2" r="1.35"/><circle cx="9.8" cy="24.2" r="1.35"/><circle cx="14.6" cy="24.2" r="1.35"/><circle cx="19.4" cy="24.2" r="1.35"/><circle cx="24.2" cy="24.2" r="1.35"/><circle cx="29" cy="24.2" r="1.35"/>
+    <circle cx="5" cy="29" r="1.35"/><circle cx="9.8" cy="29" r="1.35"/><circle cx="14.6" cy="29" r="1.35"/><circle cx="19.4" cy="29" r="1.35"/><circle cx="24.2" cy="29" r="1.35"/><circle cx="29" cy="29" r="1.35"/>
+  </g>
+  <!-- Bright pixels trace a microphone: push-to-talk on the matrix. -->
+  <g fill="url(#atk-yogo-mic-gradient)">
+    <circle cx="14.6" cy="5" r="1.8"/><circle cx="19.4" cy="5" r="1.8"/>
+    <circle cx="14.6" cy="9.8" r="1.8"/><circle cx="19.4" cy="9.8" r="1.8"/>
+    <circle cx="14.6" cy="14.6" r="1.8"/><circle cx="19.4" cy="14.6" r="1.8"/>
+    <circle cx="9.8" cy="19.4" r="1.8"/><circle cx="14.6" cy="19.4" r="1.8"/><circle cx="19.4" cy="19.4" r="1.8"/><circle cx="24.2" cy="19.4" r="1.8"/>
+    <circle cx="14.6" cy="24.2" r="1.8"/><circle cx="19.4" cy="24.2" r="1.8"/>
+    <circle cx="9.8" cy="29" r="1.8"/><circle cx="14.6" cy="29" r="1.8"/><circle cx="19.4" cy="29" r="1.8"/><circle cx="24.2" cy="29" r="1.8"/>
+  </g>
+</svg>

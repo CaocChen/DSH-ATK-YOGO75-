@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ATK YOGO 75 Pro dot screen and push-to-talk",
+    "description": "Connects only to the ATK YOGO 75 Pro through its ATK HUB-compatible protocol. Its 6×6 pixel screen follows DSH states, and the same HID connection shows keyboard battery level and charging state; open Settings → YOGO 75 Pro keyboard to choose an animation and color for idle, coding, listening, transcribing, success and error, and switch the screen display, hold-to-talk voice input and send-on-release. The default coding effect is a scrolling red terminal inspired by ATK HUB's Terminal preset. Before use, remap Button 1/Button 2 to F8/F9 in ATK HUB and keep the DSH window focused. Enable Voice Input and finish sign-in or model preparation; audio goes only to that plugin's selected recognizer. Do not enable ATK HUB background dot-screen playback at the same time. Disabling this plugin restores the screen configuration captured before takeover."
+  }
+}
