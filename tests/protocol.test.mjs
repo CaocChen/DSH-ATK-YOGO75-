@@ -160,6 +160,29 @@ test('session rejects frames with the wrong byte count before sending anything',
   await session.stop();
 });
 
+test('session retries restoring the original config after a mismatched readback', async () => {
+  const original = makeOriginalConfig();
+  const fake = new FakeHidDevice(original);
+  const session = await YogoScreenSession.open(makeHid(fake));
+  await session.start();
+  const realRead = session._readConfig.bind(session);
+  let reads = 0;
+  session._readConfig = async () => {
+    const config = await realRead();
+    reads++;
+    if (reads === 1) {
+      const wrong = Buffer.from(config);
+      wrong[30] = 6;
+      return wrong;
+    }
+    return config;
+  };
+  await session.stop();
+  assert.equal(reads, 2);
+  assert.equal(fake.closed, true);
+  assert.deepEqual([...fake.config], [...original]);
+});
+
 test('screen controller sends animation frames, tracks state, and restores on stop', async () => {
   const original = makeOriginalConfig();
   const fake = new FakeHidDevice(original);
@@ -333,6 +356,132 @@ test('screen controller polls battery and keeps the last reading across a missed
     fake.powerFlag = 1;
     await waitFor(() => controller.batterySnapshot().percent === 63 && controller.batterySnapshot().charging === true);
     assert.equal(controller.batterySnapshot().error, null);
+  } finally {
+    await controller.stop();
+  }
+  assert.deepEqual([...fake.config], [...original]);
+});
+
+test('screen controller blanks once, stops HID traffic while idle, and resumes on input', async () => {
+  const original = makeOriginalConfig();
+  const fake = new FakeHidDevice(original);
+  let idleMs = 0;
+  const probe = {
+    started: 0,
+    stopped: 0,
+    start() { this.started++; },
+    async stop() { this.stopped++; },
+    currentIdleMs() { return idleMs; },
+  };
+  const logs = [];
+  const controller = new ScreenController({
+    hid: makeHid(fake),
+    frameRate: 60,
+    initialState: 'idle',
+    reconnectMs: 500,
+    batteryPollMs: 40,
+    idleProbe: probe,
+    idleBlankMs: 120,
+    sleepPollMs: 10,
+    staticHoldMs: 5000,
+    info: line => logs.push(line),
+    sessionOptions: {
+      handshakeIntervalMs: 20,
+      handshakeRetryMs: 15,
+      handshakeTimeoutMs: 30,
+      commandTimeoutMs: 30,
+    },
+  });
+  controller.start();
+  try {
+    await waitFor(() => controller.snapshot().connected && controller.snapshot().framesSent >= 2);
+    assert.equal(probe.started, 1);
+    assert.equal(controller.snapshot().sleeping, false);
+    idleMs = 5000;
+    await waitFor(() => controller.snapshot().sleeping);
+    assert.equal(fake.frames.at(-1).every(byte => byte === 0), true);
+    assert.equal(fake.writes.some(packet => packet[2] === 49), false);
+
+    const writesAtSleep = fake.writes.length;
+    const framesAtSleep = controller.snapshot().framesSent;
+    await new Promise(resolve => setTimeout(resolve, 170));
+    assert.equal(fake.writes.length, writesAtSleep, 'no HID packets may be sent while sleeping');
+    assert.equal(controller.snapshot().framesSent, framesAtSleep);
+    assert.equal(controller.snapshot().sleeping, true);
+
+    idleMs = 0;
+    await waitFor(() => !controller.snapshot().sleeping);
+    await waitFor(() => controller.snapshot().framesSent > framesAtSleep);
+    assert.equal(controller.snapshot().connected, true);
+    assert.ok(fake.writes.length > writesAtSleep);
+    assert.ok(logs.some(line => /blanked and HID streaming paused/.test(line)));
+    assert.ok(logs.some(line => /streaming resumed/.test(line)));
+  } finally {
+    await controller.stop();
+  }
+  assert.equal(fake.closed, true);
+  assert.deepEqual([...fake.config], [...original]);
+  assert.equal(probe.stopped, 1);
+});
+
+test('screen controller does not resend unchanged static frames', async () => {
+  const original = makeOriginalConfig();
+  const fake = new FakeHidDevice(original);
+  const controller = new ScreenController({
+    hid: makeHid(fake),
+    frameRate: 60,
+    initialState: 'idle',
+    reconnectMs: 500,
+    batteryPollMs: 0,
+    idleBlankMs: 0,
+    staticHoldMs: 5000,
+    visuals: {
+      idle: { animation: 'solid', color: '#123456' },
+      coding: { animation: 'solid', color: '#abcdef' },
+    },
+  });
+  controller.start();
+  try {
+    await waitFor(() => controller.snapshot().connected && controller.snapshot().framesSent >= 1);
+    const sent = controller.snapshot().framesSent;
+    assert.equal(sent, 1);
+    await new Promise(resolve => setTimeout(resolve, 150));
+    assert.equal(controller.snapshot().framesSent, sent);
+    assert.equal(fake.frames.length, sent);
+    controller.setState('coding');
+    await waitFor(() => controller.snapshot().framesSent > sent);
+    assert.equal(fake.frames.length, controller.snapshot().framesSent);
+  } finally {
+    await controller.stop();
+  }
+  assert.deepEqual([...fake.config], [...original]);
+});
+
+test('screen controller falls back to quiet-state sleep when no idle probe is available', async () => {
+  const original = makeOriginalConfig();
+  const fake = new FakeHidDevice(original);
+  const controller = new ScreenController({
+    hid: makeHid(fake),
+    frameRate: 60,
+    initialState: 'idle',
+    reconnectMs: 500,
+    batteryPollMs: 0,
+    idleBlankMs: 70,
+    sleepPollMs: 10,
+    staticHoldMs: 5000,
+    visuals: {
+      idle: { animation: 'solid', color: '#123456' },
+      coding: { animation: 'solid', color: '#abcdef' },
+    },
+  });
+  controller.start();
+  try {
+    await waitFor(() => controller.snapshot().sleeping);
+    const framesAtSleep = controller.snapshot().framesSent;
+    controller.setState('coding');
+    await waitFor(() => !controller.snapshot().sleeping);
+    await waitFor(() => controller.snapshot().framesSent > framesAtSleep);
+    assert.equal(controller.snapshot().connected, true);
   } finally {
     await controller.stop();
   }

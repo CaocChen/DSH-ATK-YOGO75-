@@ -1,6 +1,6 @@
 {
   "name": "dsh-atk-yogo-75-pro",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "private": true,
   "description": "ATK YOGO 75 Pro dot-matrix status display and hold-to-talk voice input for DeepSeek Harness.",
   "type": "module",

@@ -7,7 +7,10 @@
  */
 
 import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DISPLAY_STATES, SUCCESS_FLASH_MS } from './lib/animations.js';
+import { SystemIdleProbe } from './lib/idle-probe.js';
 import { ScreenController } from './lib/screen-controller.js';
 import {
   applySettingsPatch,
@@ -19,6 +22,7 @@ import {
 
 const require = createRequire(import.meta.url);
 const hid = require('./vendor/node_modules/node-hid');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const inject = ['agents', 'webServer'];
 
@@ -89,12 +93,17 @@ export function apply(ctx, rawConfig) {
     if (agent?.status === 'running') activeAgents.add(agent);
   }
 
+  const idleProbe = new SystemIdleProbe(
+    path.join(__dirname, 'vendor', 'idle-probe', 'IdleProbe.exe'),
+    { info: logInfo, warn: logWarn },
+  );
   const screen = new ScreenController({
     hid,
     frameRate: config.frameRate,
     initialState: activeAgents.size > 0 ? 'coding' : 'idle',
     reconnectMs: 2000,
     visuals: config.states,
+    idleProbe,
     info: logInfo,
     warn: logWarn,
   });
@@ -171,6 +180,10 @@ export function apply(ctx, rawConfig) {
       lastFrameAt: 0,
       error: null,
       device: null,
+      sleeping: false,
+      sleepingSince: null,
+      idleMs: null,
+      idleBlankMs: 0,
     };
   };
 

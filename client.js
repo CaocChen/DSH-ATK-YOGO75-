@@ -30,6 +30,7 @@ window.__ModuleLoader__.load({
       'state.error': '出错了',
       brand: 'YOGO 75 Pro',
       'hardware.connected': '已连接',
+      'hardware.sleeping': '已连接 · 省电休眠',
       'hardware.disconnected': '未检测到键盘',
       'hardware.loading': '正在连接…',
       'hardware.disabled': '点阵已关闭',
@@ -116,6 +117,7 @@ window.__ModuleLoader__.load({
       'settings.color': '颜色',
       'settings.hex': '十六进制颜色',
       'settings.screenConnected': '点阵屏已连接',
+      'settings.screenSleeping': '点阵屏已连接 · 省电休眠中',
       'settings.screenDisconnected': '未检测到点阵屏',
       'settings.screenDisabledStatus': '点阵显示已关闭',
       'settings.footerNote': '保存会写入当前 profile 的插件配置，并立即重新应用到键盘。',
@@ -164,6 +166,7 @@ window.__ModuleLoader__.load({
       'state.error': 'Error',
       brand: 'YOGO 75 Pro',
       'hardware.connected': 'Connected',
+      'hardware.sleeping': 'Connected · power saving',
       'hardware.disconnected': 'Keyboard not found',
       'hardware.loading': 'Connecting…',
       'hardware.disabled': 'Pixel screen off',
@@ -250,6 +253,7 @@ window.__ModuleLoader__.load({
       'settings.color': 'Color',
       'settings.hex': 'Hex color',
       'settings.screenConnected': 'Pixel screen connected',
+      'settings.screenSleeping': 'Pixel screen connected · power saving',
       'settings.screenDisconnected': 'Pixel screen not found',
       'settings.screenDisabledStatus': 'Pixel screen display is off',
       'settings.footerNote': 'Saving writes this plugin’s config in the current profile and immediately reapplies it to the keyboard.',
@@ -1595,6 +1599,7 @@ window.__ModuleLoader__.load({
           && !(host && host.config && host.config.screenEnabled === false);
         const voiceAllowed = !(host && host.config && host.config.voiceEnabled === false);
         const connected = screenEnabled && Boolean(host && host.screen && host.screen.connected);
+        const sleeping = connected && Boolean(host && host.screen && host.screen.sleeping);
         const screenError = host && host.screen && host.screen.error ? String(host.screen.error) : '';
         const battery = getBattery(host);
         const batteryTone = batteryColor(battery);
@@ -1618,7 +1623,7 @@ window.__ModuleLoader__.load({
         const statusText = hostDown && !host ? tr('host.unreachable')
           : !host ? tr('hardware.loading')
             : !screenEnabled ? tr('hardware.disabled')
-              : connected ? tr('hardware.connected') : tr('hardware.disconnected');
+              : connected ? tr(sleeping ? 'hardware.sleeping' : 'hardware.connected') : tr('hardware.disconnected');
 
         const indicatorColor = hostDown ? 'var(--dsw-alias-state-error-primary, #d24a43)'
           : !screenEnabled && host ? 'var(--dsw-alias-label-dimmed, #8a8f98)'
@@ -1803,7 +1808,7 @@ window.__ModuleLoader__.load({
             h('div', { style: paragraph }, tr('details.6')),
             h('div', { style: { ...paragraph, margin: '8px 0 2px', color: 'var(--dsw-alias-label-primary, CanvasText)' } },
               h('span', { style: { fontWeight: 600 } }, tr('details.hardware')),
-              !screenEnabled && host ? tr('hardware.disabled') : connected ? tr('hardware.connected') : hostDown ? tr('host.unreachable') : tr('hardware.disconnected'),
+              !screenEnabled && host ? tr('hardware.disabled') : connected ? tr(sleeping ? 'hardware.sleeping' : 'hardware.connected') : hostDown ? tr('host.unreachable') : tr('hardware.disconnected'),
               screenError ? ` · ${tr('details.screenError')}${screenError}` : ''),
             h('div', { style: { ...paragraph, margin: '0 0 2px' } },
               h('span', { style: { fontWeight: 600, color: 'var(--dsw-alias-label-primary, CanvasText)' } }, tr('details.battery')),
@@ -2138,7 +2143,7 @@ window.__ModuleLoader__.load({
         const connectionText = hostDown && !host ? tr('host.unreachable')
           : !host ? tr('hardware.loading')
             : hostScreenOff ? tr('settings.screenDisabledStatus')
-              : hostConnected ? tr('settings.screenConnected') : tr('settings.screenDisconnected');
+              : hostConnected ? tr(host.screen.sleeping ? 'settings.screenSleeping' : 'settings.screenConnected') : tr('settings.screenDisconnected');
         const connectionColor = hostDown && !host ? 'var(--ys-error)'
           : hostScreenOff ? 'var(--dsw-alias-label-dimmed, GrayText)'
             : hostConnected ? 'var(--ys-success)' : 'var(--dsw-alias-state-warn-primary, #c48824)';
